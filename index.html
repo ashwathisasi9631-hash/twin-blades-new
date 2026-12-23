@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWIN BLADES — Dark Fantasy Action</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="viewport-frame">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top-left">
+          <div class="hero-emblem" title="Vespera, Twin-Blade Warden">
+            <svg viewBox="0 0 48 48" class="emblem-svg" aria-hidden="true">
+              <circle cx="24" cy="24" r="21" fill="#120e1c" stroke="#c8a86b" stroke-width="2"/>
+              <path d="M14 34 L34 10 M34 34 L14 10" stroke="#7ce8ff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M12 31 L18 25 M36 31 L30 25" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="4" fill="#c8a86b"/>
+            </svg>
+          </div>
+          <div class="hud-bars">
+            <div class="hero-name-row">
+              <span class="hero-name">VESPERA</span>
+              <span id="hud-level-badge" class="level-badge">ACT I • WHISPERING FOREST</span>
+            </div>
+            <div class="bar-track hp-track">
+              <div id="hp-fill-ghost" class="bar-fill hp-ghost" style="width: 100%"></div>
+              <div id="hp-fill" class="bar-fill hp-fill" style="width: 100%"></div>
+              <span id="hp-text" class="bar-text">120 / 120</span>
+            </div>
+            <div class="sub-bars-row">
+              <div class="bar-track spirit-track" title="Spirit Energy for Special Attack (K)">
+                <div id="spirit-fill" class="bar-fill spirit-fill" style="width: 100%"></div>
+                <span id="spirit-text" class="bar-text small">SPIRIT 100% [K]</span>
+              </div>
+              <div class="dodge-pip" id="dodge-pip" title="Dodge Ready (Space)">
+                <span id="dodge-label">DODGE READY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="stat-pill">
+            <span class="stat-icon coin-icon">◈</span>
+            <span class="stat-label">COINS</span>
+            <span id="hud-coins" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon score-icon">✦</span>
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div id="combo-badge" class="combo-badge hidden">
+            <span id="combo-count">0</span>x COMBO
+          </div>
+          <button id="btn-hud-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-hud-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause Game">⏸</button>
+        </div>
+
+        <!-- Boss Health Bar -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div class="boss-title-row">
+            <span id="boss-name" class="boss-name">VAELGOR, THE ASHEN SOVEREIGN</span>
+            <span id="boss-phase" class="boss-phase">PHASE I</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-hp-ghost" class="boss-hp-ghost" style="width: 100%"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Level Progress Indicator -->
+        <div id="level-progress-wrap" class="level-progress-wrap">
+          <div class="progress-label">REALM PROGRESS</div>
+          <div class="progress-track">
+            <div id="level-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Touch / Quick Controls Hint Strip -->
+        <div class="controls-strip">
+          <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>W</kbd> Jump</span>
+          <span><kbd>J</kbd> Twin Slash</span>
+          <span><kbd>K</kbd> Crescent Tempest</span>
+          <span><kbd>Space</kbd> Dodge</span>
+        </div>
+      </div>
+
+      <!-- Level Announcement Banner -->
+      <div id="level-banner" class="level-banner hidden">
+        <div class="banner-ornament">❖ ─── ✦ ─── ❖</div>
+        <div id="banner-act" class="banner-act">ACT I</div>
+        <h2 id="banner-title" class="banner-title">WHISPERING MOONLIGHT FOREST</h2>
+        <p id="banner-sub" class="banner-sub">Banish the cursed shadows haunting the ancient wood.</p>
+        <div class="banner-ornament">❖ ─── ✦ ─── ❖</div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="menu-screen" class="overlay-screen">
+        <div class="menu-panel">
+          <div class="title-crest">
+            <div class="crest-sub">CHRONICLES OF THE ECLIPSE</div>
+            <h1 class="game-title">TWIN BLADES</h1>
+            <div class="title-divider">
+              <span></span><i>⚔</i><span></span>
+            </div>
+            <p class="game-tagline">Wield twin runed steel through cursed forests and shattered citadels.</p>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="gothic-btn primary">
+              <span class="btn-glow"></span>
+              PLAY GAME
+            </button>
+            <button id="btn-instructions" class="gothic-btn">INSTRUCTIONS</button>
+            <button id="btn-settings" class="gothic-btn">SETTINGS</button>
+          </div>
+
+          <div class="menu-footer">
+            <span>3 Acts • Final Boss • Procedural Dark Fantasy Score</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Modal -->
+      <div id="instructions-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card">
+          <h2 class="modal-title">WARRIOR'S CODEX</h2>
+          <div class="codex-grid">
+            <div class="codex-section">
+              <h3>COMBAT CONTROLS</h3>
+              <ul class="key-list">
+                <li><span class="key-cap">A / D</span><span>Move Left / Right</span></li>
+                <li><span class="key-cap">W</span><span>Jump &amp; Double Jump</span></li>
+                <li><span class="key-cap">J</span><span>Twin-Blade 3-Hit Combo &amp; Air Slash</span></li>
+                <li><span class="key-cap">K</span><span>Crescent Tempest (Uses 50 Spirit)</span></li>
+                <li><span class="key-cap">Space</span><span>Shadow Dodge (Invulnerable Dash)</span></li>
+                <li><span class="key-cap">Esc / P</span><span>Pause Game</span></li>
+              </ul>
+            </div>
+            <div class="codex-section">
+              <h3>SURVIVAL TIPS</h3>
+              <ul class="tips-list">
+                <li><strong>Chain Combos:</strong> Tap <kbd>J</kbd> repeatedly for a 3-hit twin-sword flurry culminating in a cross-slash finisher.</li>
+                <li><strong>Spirit Energy:</strong> Landing sword hits builds Spirit. Unleash <kbd>K</kbd> to cleave waves of foes and shatter projectiles.</li>
+                <li><strong>Read Telegraphs:</strong> Enemies glow crimson before striking—<kbd>Space</kbd> dodge right through attacks!</li>
+                <li><strong>Soul Shrines &amp; Coins:</strong> Collect moon coins for high scores and touch glowing green shrines to restore vitality.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-close-instructions" class="gothic-btn primary">RETURN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="settings-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card narrow">
+          <h2 class="modal-title">SANCTUM SETTINGS</h2>
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="opt-music">Music Volume</label>
+              <div class="range-wrap">
+                <input id="opt-music" type="range" min="0" max="100" value="55" />
+                <span id="opt-music-val">55%</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label for="opt-sfx">SFX Volume</label>
+              <div class="range-wrap">
+                <input id="opt-sfx" type="range" min="0" max="100" value="75" />
+                <span id="opt-sfx-val">75%</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label for="opt-shake">Screen Shake</label>
+              <button id="opt-shake" class="toggle-btn active" data-enabled="true">ON</button>
+            </div>
+            <div class="setting-row">
+              <label for="opt-difficulty">Difficulty</label>
+              <select id="opt-difficulty" class="gothic-select">
+                <option value="normal" selected>Warden (Normal)</option>
+                <option value="hard">Nightmare (Hard)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-close-settings" class="gothic-btn primary">SAVE &amp; RETURN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card narrow">
+          <h2 class="modal-title">PAUSED</h2>
+          <p class="modal-sub">The moonlight holds still while you catch your breath.</p>
+          <div class="menu-actions compact">
+            <button id="btn-resume" class="gothic-btn primary">RESUME</button>
+            <button id="btn-pause-settings" class="gothic-btn">SETTINGS</button>
+            <button id="btn-pause-restart" class="gothic-btn">RESTART RUN</button>
+            <button id="btn-pause-menu" class="gothic-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="gameover-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card narrow">
+          <div class="outcome-eyebrow defeat">FALLEN IN BATTLE</div>
+          <h2 class="modal-title defeat-title">GAME OVER</h2>
+          <p class="modal-sub">The twin blades dim beneath the eclipse, yet your legend endures.</p>
+          <div class="summary-stats">
+            <div class="sum-row"><span>Act Reached</span><strong id="go-level">Act I</strong></div>
+            <div class="sum-row"><span>Coins Collected</span><strong id="go-coins">0</strong></div>
+            <div class="sum-row"><span>Final Score</span><strong id="go-score">0</strong></div>
+          </div>
+          <div class="menu-actions compact">
+            <button id="btn-gameover-restart" class="gothic-btn primary">RESTART</button>
+            <button id="btn-gameover-menu" class="gothic-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Screen -->
+      <div id="victory-screen" class="overlay-screen modal-backdrop hidden">
+        <div class="modal-card narrow">
+          <div class="outcome-eyebrow victory">ECLIPSE CONQUERED</div>
+          <h2 class="modal-title victory-title">VICTORY</h2>
+          <p class="modal-sub">Vaelgor has fallen. Dawn breaks over the shattered keep by the edge of your twin blades.</p>
+          <div class="rank-seal" id="vic-rank">S</div>
+          <div class="summary-stats">
+            <div class="sum-row"><span>Foes Vanquished</span><strong id="vic-kills">0</strong></div>
+            <div class="sum-row"><span>Coins Collected</span><strong id="vic-coins">0</strong></div>
+            <div class="sum-row"><span>Final Score</span><strong id="vic-score">0</strong></div>
+          </div>
+          <div class="menu-actions compact">
+            <button id="btn-victory-restart" class="gothic-btn primary">PLAY AGAIN</button>
+            <button id="btn-victory-menu" class="gothic-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Core Scripts (Ordered dependencies) -->
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
